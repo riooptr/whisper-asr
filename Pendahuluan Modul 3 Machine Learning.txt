@@ -1,0 +1,610 @@
+Pendahuluan Modul 3 Machine Learning
+# Q1. Sequence Models Comparison
+
+## a) RNN / LSTM
+
+RNN (Recurrent Neural Network) adalah arsitektur neural network yang dirancang khusus untuk memproses data sekuensial atau data yang memiliki urutan waktu, seperti teks, audio, dan time-series. Berbeda dengan neural network biasa yang menganggap setiap input independen, RNN memiliki mekanisme hidden state yang membawa informasi dari timestep sebelumnya ke timestep berikutnya. Dengan demikian, model dapat “mengingat” konteks masa lalu saat memproses input saat ini.
+
+Pada setiap timestep, RNN menerima dua input:
+
+1. Input saat ini (xt)
+2. Hidden state sebelumnya (ht-1)
+
+Kemudian menghasilkan hidden state baru (ht). Hidden state inilah yang menjadi memori sementara model.
+
+Namun, RNN standar memiliki kelemahan utama, yaitu sulit mempertahankan informasi dalam jangka panjang. Ketika urutan data sangat panjang, informasi dari awal sekuens sering hilang akibat masalah vanishing gradient. Oleh karena itu dikembangkan LSTM (Long Short-Term Memory).
+
+LSTM merupakan pengembangan dari RNN yang menambahkan mekanisme gating:
+
+* Input Gate
+* Forget Gate
+* Output Gate
+
+Selain hidden state, LSTM memiliki cell state yang bertindak sebagai jalur memori jangka panjang. Mekanisme forget gate menentukan informasi mana yang harus dibuang, sedangkan input gate menentukan informasi baru yang perlu disimpan. Output gate menentukan informasi apa yang dikeluarkan pada timestep tertentu.
+
+Dengan adanya gate tersebut, LSTM jauh lebih baik dalam menangani long-range dependency dibanding RNN biasa. Misalnya pada kalimat panjang:
+“Anjing yang dikejar kucing itu akhirnya tertangkap karena dia lelah.”
+
+Model harus mengingat subjek utama meskipun jaraknya jauh dari kata terakhir. LSTM lebih mampu mempertahankan konteks seperti ini.
+
+Walaupun lebih baik dibanding RNN biasa, LSTM tetap memiliki keterbatasan:
+
+* Informasi tetap dipadatkan dalam hidden state berukuran tetap
+* Sulit menangani sequence sangat panjang
+* Training lambat karena proses bersifat sequential
+
+Pada proses training, RNN dan LSTM menggunakan Backpropagation Through Time (BPTT). Gradient dipropagasi mundur melewati semua timestep sehingga komputasi menjadi berat.
+
+Kelebihan RNN/LSTM:
+
+* Cocok untuk data berurutan
+* Baik untuk sequence pendek hingga menengah
+* Memori lebih hemat dibanding Transformer
+* Cocok untuk edge device dan real-time inference
+
+Kekurangan:
+
+* Sulit diparalelisasi
+* Training lambat
+* Vanishing gradient
+* Sulit menangkap dependency sangat panjang
+
+Contoh penggunaan:
+
+* Speech recognition sederhana
+* Prediksi sensor IoT
+* Prediksi cuaca
+* Keyboard autocorrect
+* Time-series forecasting pendek
+
+---
+
+## b) 1D-CNN
+
+CNN (Convolutional Neural Network) biasanya terkenal pada image processing, tetapi CNN juga dapat digunakan untuk data sekuensial menggunakan 1D convolution.
+
+Pada 1D-CNN, filter bergerak sepanjang dimensi waktu untuk mendeteksi pola lokal. Misalnya pada audio, filter dapat mendeteksi pola frekuensi tertentu. Pada teks, filter dapat mendeteksi n-gram seperti kombinasi kata.
+
+Berbeda dengan RNN yang memproses data satu per satu secara berurutan, CNN memproses semua posisi secara paralel. Hal ini membuat training jauh lebih cepat.
+
+Keunggulan utama 1D-CNN adalah kemampuannya menangkap local temporal patterns dengan sangat efisien. Misalnya:
+
+* Pola detak jantung pada ECG
+* Keyword pendek pada audio
+* Gesture pada accelerometer
+
+Namun, CNN memiliki keterbatasan pada long-range dependency karena receptive field terbatas pada ukuran filter dan kedalaman layer.
+
+Untuk mengatasi hal tersebut digunakan:
+
+* Deep stacking
+* Dilated convolution
+* Residual connection
+
+Dilated convolution memungkinkan receptive field meluas tanpa meningkatkan parameter terlalu besar.
+
+Kelebihan 1D-CNN:
+
+* Training sangat cepat
+* Fully parallel
+* Efisien pada GPU
+* Bagus untuk ekstraksi fitur lokal
+
+Kekurangan:
+
+* Sulit memahami konteks global
+* Butuh banyak layer untuk sequence panjang
+
+Contoh penggunaan:
+
+* Audio classification
+* ECG classification
+* Sensor activity recognition
+* Wake-word detection
+* Keyword spotting
+
+---
+
+## c) Transformer
+
+Transformer diperkenalkan melalui paper “Attention Is All You Need” oleh Vaswani et al. pada tahun 2017. Transformer menjadi revolusi besar dalam deep learning karena menggantikan recurrence dengan self-attention.
+
+Berbeda dengan RNN yang memproses data satu per satu, Transformer memproses seluruh sequence sekaligus secara paralel.
+
+Konsep inti Transformer adalah self-attention. Setiap token dapat memperhatikan semua token lain dalam sequence untuk menentukan konteks yang relevan.
+
+Misalnya pada kalimat:
+“Bank itu berada di dekat sungai.”
+
+Kata “bank” harus memahami konteks “sungai” agar diketahui bahwa yang dimaksud adalah tepi sungai, bukan institusi keuangan.
+
+Transformer memungkinkan hubungan jarak jauh dipelajari secara langsung tanpa harus melewati banyak timestep seperti RNN.
+
+Komponen utama Transformer:
+
+1. Multi-head self-attention
+2. Feed-forward network
+3. Residual connection
+4. Layer normalization
+5. Positional encoding
+
+Karena tidak memiliki recurrence, Transformer membutuhkan positional encoding untuk mengetahui urutan token.
+
+Kelebihan Transformer:
+
+* Sangat paralel
+* Scalable
+* Menangani long-range dependency dengan baik
+* Training efisien di GPU/TPU
+
+Kekurangan:
+
+* Kompleksitas attention O(n²)
+* Memori besar untuk sequence panjang
+* Membutuhkan data dan compute besar
+
+Contoh penggunaan:
+
+* GPT
+* BERT
+* Whisper
+* Vision Transformer
+* Audio Spectrogram Transformer
+
+Transformer saat ini menjadi arsitektur dominan pada NLP, speech, vision, dan multimodal AI.
+
+---
+
+## d) Mengapa vanishing gradient lebih parah pada RNN?
+
+Masalah vanishing gradient terjadi ketika gradient menjadi sangat kecil saat dipropagasi mundur selama training.
+
+Pada RNN, gradient harus melewati setiap timestep melalui proses BPTT. Setiap langkah melibatkan perkalian matriks bobot berulang kali.
+
+Jika nilai eigen atau singular value matriks bobot lebih kecil dari 1, maka gradient akan mengecil secara eksponensial.
+
+Akibatnya:
+
+* Informasi awal sequence sulit dipelajari
+* Model gagal mengingat dependency panjang
+* Training menjadi tidak stabil
+
+Sebaliknya, jika nilai terlalu besar maka terjadi exploding gradient.
+
+LSTM membantu mengurangi masalah ini dengan cell state dan gating mechanism, tetapi tidak sepenuhnya menghilangkan masalah.
+
+Pada Transformer, informasi dapat diakses langsung melalui self-attention. Token tidak perlu melewati rantai timestep panjang.
+
+Selain itu terdapat:
+
+* Residual connection
+* Layer normalization
+
+Hal ini membuat jalur gradient lebih pendek dan stabil.
+
+Karena itu Transformer jauh lebih baik dalam menangani long-range dependency dibanding RNN/LSTM.
+
+================================================================
+
+# Q2. Self-Attention Mechanics
+
+## a) Cara kerja self-attention (Q, K, V)
+
+Self-attention adalah mekanisme inti pada Transformer. Tujuannya adalah memungkinkan setiap token memahami hubungan dengan token lain dalam sequence.
+
+Untuk setiap token dibuat tiga representasi:
+
+1. Query (Q)
+2. Key (K)
+3. Value (V)
+
+Penjelasan intuitif:
+
+* Query = informasi apa yang dicari token
+* Key = informasi apa yang dimiliki token
+* Value = isi informasi token
+
+Langkah perhitungan:
+
+1. Hitung similarity score menggunakan dot product:
+   QKᵀ
+
+2. Lakukan scaling dengan membagi √dk
+
+3. Gunakan softmax untuk menghasilkan attention weights
+
+4. Kalikan weights dengan Value
+
+Formula:
+Attention(Q,K,V) = softmax(QKᵀ / √dk)V
+
+Contoh sederhana:
+Pada kalimat:
+“Dia mengambil apel karena buah itu segar.”
+
+Kata “itu” akan memberi perhatian besar pada kata “apel” karena relevansinya tinggi.
+
+Self-attention memungkinkan model memahami konteks global secara langsung.
+
+---
+
+## b) Tujuan scaling √dk
+
+Ketika dimensi embedding dk besar, hasil dot product menjadi besar juga.
+
+Nilai besar menyebabkan softmax masuk ke daerah saturasi:
+
+* Output mendekati 0 atau 1
+* Gradient menjadi kecil
+
+Akibatnya training menjadi lambat dan tidak stabil.
+
+Dengan membagi √dk, nilai attention score tetap berada pada rentang yang stabil sehingga gradient tetap sehat.
+
+---
+
+## c) Multi-Head Attention
+
+Alih-alih satu attention saja, Transformer menggunakan banyak attention head secara paralel.
+
+Setiap head memiliki matriks proyeksi berbeda:
+
+* WQ
+* WK
+* WV
+
+Formula:
+head_i = Attention(QWQ_i, KWK_i, VWV_i)
+
+Output semua head digabung:
+MultiHead(Q,K,V) = Concat(head₁ ... headₕ)WO
+
+Keuntungan:
+
+* Setiap head belajar pola berbeda
+* Ada head yang fokus grammar
+* Ada head yang fokus semantic relation
+* Ada head yang fokus positional information
+
+Hal ini membuat representasi jauh lebih kaya dibanding single-head attention.
+
+================================================================
+
+# Q3. Audio Representation
+
+## a) Spectrogram dan STFT
+
+Audio asli berbentuk waveform 1D dalam domain waktu.
+
+Namun waveform sulit diproses langsung karena informasi frekuensi tidak terlihat jelas.
+
+Oleh karena itu digunakan STFT (Short-Time Fourier Transform).
+
+Langkah STFT:
+
+1. Bagi audio menjadi frame kecil
+2. Frame saling overlap
+3. Gunakan window function
+4. Hitung FFT tiap frame
+5. Gabungkan hasil menjadi spectrogram
+
+Hasil spectrogram:
+
+* Sumbu horizontal = waktu
+* Sumbu vertikal = frekuensi
+* Intensitas warna = energi
+
+Spectrogram memungkinkan model melihat perubahan frekuensi terhadap waktu.
+
+---
+
+## b) Mel-Spectrogram dan Mel Scale
+
+Telinga manusia tidak merasakan frekuensi secara linear.
+
+Perbedaan kecil pada frekuensi rendah terasa signifikan, sedangkan pada frekuensi tinggi tidak terlalu terasa.
+
+Mel scale meniru persepsi manusia:
+m = 2595 log10(1 + f/700)
+
+Mel-spectrogram dibuat dengan:
+
+* Mengubah spectrogram ke Mel filter bank
+* Mengurangi dimensi frekuensi
+
+Keuntungan:
+
+* Lebih efisien
+* Fokus pada frekuensi penting
+* Lebih sesuai untuk speech dan musik
+
+Mel-spectrogram menjadi representasi standar untuk:
+
+* ASR
+* TTS
+* Music classification
+
+---
+
+## c) Dua Arsitektur Audio Deep Learning
+
+### wav2vec 2.0
+
+wav2vec 2.0 menggunakan:
+
+* CNN feature extractor
+* Transformer encoder
+
+Model dilatih secara self-supervised menggunakan masking.
+
+Mirip seperti BERT pada NLP, model belajar memprediksi konteks audio yang hilang.
+
+Keuntungan:
+
+* Tidak memerlukan banyak label
+* Fine-tuning sangat efisien
+* Cocok untuk low-resource language
+
+---
+
+### Whisper
+
+Whisper adalah model ASR dari OpenAI berbasis encoder-decoder Transformer.
+
+Input:
+
+* 80-bin Mel-spectrogram
+
+Output:
+
+* Token teks
+
+Whisper dilatih pada ratusan ribu jam audio multilingual dari internet.
+
+Keunggulan:
+
+* Robust terhadap noise
+* Mendukung banyak bahasa
+* Dapat translation dan transcription sekaligus
+* Sangat baik untuk audio dunia nyata
+
+================================================================
+
+# Q4. Multimodal Deep Learning
+
+## a) Definisi
+
+Multimodal deep learning adalah bidang AI yang menggabungkan beberapa jenis data:
+
+* teks
+* gambar
+* audio
+* video
+* sensor
+
+Tujuan utamanya adalah menghasilkan pemahaman yang lebih lengkap dibanding hanya satu modalitas.
+
+Contoh:
+Manusia memahami dunia menggunakan:
+
+* penglihatan
+* pendengaran
+* bahasa
+
+AI multimodal mencoba meniru kemampuan tersebut.
+
+---
+
+## b) Aplikasi Real-World
+
+### Autonomous Driving
+
+Menggunakan:
+
+* camera
+* radar
+* LiDAR
+* IMU
+
+Fusi sensor membuat kendaraan lebih aman.
+
+### Medical AI
+
+Menggabungkan:
+
+* MRI
+* CT scan
+* laporan klinis
+* hasil laboratorium
+
+Diagnosis menjadi lebih akurat.
+
+### Emotion Recognition
+
+Menggunakan:
+
+* wajah
+* suara
+* teks
+
+Emosi dapat dikenali lebih baik.
+
+### Video Captioning
+
+Menggunakan:
+
+* video
+* audio
+* subtitle
+
+Model memahami konteks scene secara lebih lengkap.
+
+### Remote Sensing
+
+Menggabungkan:
+
+* citra satelit
+* data cuaca
+
+Digunakan untuk prediksi pertanian dan lingkungan.
+
+---
+
+## c) Strategi Fusion
+
+### Early Fusion
+
+Semua fitur digabung sejak awal.
+
+Kelebihan:
+
+* Sederhana
+* Interaksi awal kuat
+
+Kekurangan:
+
+* Butuh alignment
+* Modalitas dominan bisa mengganggu
+
+---
+
+### Late Fusion
+
+Setiap modalitas diproses terpisah lalu digabung di akhir.
+
+Kelebihan:
+
+* Modular
+* Fleksibel
+
+Kekurangan:
+
+* Interaksi antar modalitas terbatas
+
+---
+
+### Cross-Attention Fusion
+
+Modalitas dapat saling memperhatikan menggunakan attention.
+
+Digunakan pada:
+
+* CLIP
+* BLIP
+* LLaVA
+
+Kelebihan:
+
+* Interaksi kaya
+* Sangat powerful
+
+Kekurangan:
+
+* Komputasi mahal
+
+---
+
+## d) CLIP
+
+CLIP menggunakan:
+
+* image encoder
+* text encoder
+
+Training dilakukan dengan contrastive learning.
+
+Tujuan:
+
+* Pasangan gambar dan teks cocok dibuat dekat
+* Pasangan salah dibuat jauh
+
+Hasil:
+Gambar dan teks berada dalam embedding space bersama.
+
+CLIP mendukung zero-shot classification tanpa retraining.
+
+---
+
+## e) Camera vs LiDAR
+
+Camera:
+
+* Murah
+* Resolusi tinggi
+* Bisa membaca warna
+
+Kekurangan:
+
+* Sulit di kondisi gelap dan cuaca buruk
+
+LiDAR:
+
+* Menghasilkan depth 3D presisi
+* Bekerja siang dan malam
+
+Kekurangan:
+
+* Mahal
+* Sensitif terhadap hujan dan salju
+
+================================================================
+
+# Q5. Text-to-Speech dan Voice Cloning
+
+## a) Perbedaan TTS dan Voice Cloning
+
+TTS biasa:
+
+* Input hanya teks
+* Output suara default model
+
+Voice cloning:
+
+* Input teks + audio referensi
+* Meniru suara tertentu
+
+Voice cloning modern dapat melakukan zero-shot cloning hanya dari beberapa detik audio.
+
+---
+
+## b) Arsitektur Encoder-Decoder TTS
+
+Komponen utama:
+
+### Encoder
+
+Mengubah teks menjadi representasi fonetik.
+
+### Attention
+
+Menyelaraskan teks dengan audio.
+
+### Decoder
+
+Menghasilkan Mel-spectrogram.
+
+### Post-net
+
+Memperbaiki kualitas spectrogram.
+
+---
+
+## c) Vocoder
+
+Vocoder mengubah Mel-spectrogram menjadi waveform audio.
+
+Tanpa vocoder, spectrogram tidak dapat didengar manusia.
+
+Contoh vocoder:
+
+* HiFi-GAN
+* WaveGrad
+* EnCodec
+
+HiFi-GAN terkenal karena:
+
+* Real-time
+* Kualitas tinggi
+* Efisien
+
+Vocoder modern menghasilkan audio yang sangat natural hingga sulit dibedakan dari suara manusia asli.
